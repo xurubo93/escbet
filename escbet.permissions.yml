@@ -1,0 +1,24 @@
+access escbet content:
+  title: 'ESC-Tippspiel-Inhalte anzeigen'
+  description: 'Rangliste, Songs und Tipps einsehen.'
+  restrict access: false
+
+place escbet bets:
+  title: 'ESC-Tipps abgeben'
+  description: 'Eigene Reihenfolge der Songs eingeben und bearbeiten.'
+  restrict access: false
+
+administer escbet:
+  title: 'ESC-Tippspiel verwalten'
+  description: 'Wettbewerbe, Songs und Teilnehmer administrieren.'
+  restrict access: true
+
+edit escbet results:
+  title: 'ESC-Ergebnisse eintragen'
+  description: 'Tatsächliche Ränge der Songs nach der Show eintragen.'
+  restrict access: true
+
+manage escbet payments:
+  title: 'ESC-Zahlungen verwalten'
+  description: 'Einsätze als bezahlt markieren.'
+  restrict access: true

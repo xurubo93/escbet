@@ -1,0 +1,78 @@
+{#
+/**
+ * @file
+ * Detailansicht der Tipps eines Teilnehmers (Layout analog zur Tippabgabe).
+ *
+ * Variablen:
+ * - contest: Wettbewerb-Objekt
+ * - tipper: Tipper-Objekt
+ * - rows: {song, predicted_rank, actual_rank, diff, note, color}, sortiert nach actual_rank
+ * - total: Summe der |diff| oder NULL falls noch keine Ergebnisse
+ * - has_results: TRUE wenn mind. ein actual_rank gesetzt ist
+ */
+#}
+{% import '@escbet/escbet-flag.html.twig' as flag %}
+<div class="escbet-tipper-detail">
+
+  <h2 class="escbet-tipper-detail__title">
+    {{ tipper.tipper_name }} – {{ contest.contest_name }}
+  </h2>
+
+  <p class="escbet-tipper-detail__meta">
+    <a href="{{ path('escbet.standings', {'contest_id': contest.contest_id}) }}">
+      &larr; {{ 'Zurück zur Rangliste'|t }}
+    </a>
+    {% if has_results %}
+      <span class="escbet-tipper-detail__total">
+        {{ 'Punkte gesamt'|t }}: <strong>{{ total }}</strong>
+      </span>
+    {% endif %}
+  </p>
+
+  {% if rows is empty %}
+    <p>{{ 'Für diesen Wettbewerb sind keine Songs angelegt.'|t }}</p>
+  {% else %}
+    <ol class="escbet-songlist escbet-songlist--readonly">
+      {% for row in rows %}
+        <li class="escbet-songlist__item" data-song-id="{{ row.song.song_id }}">
+          <div class="escbet-songlist__row">
+            <span class="escbet-score escbet-score--{{ row.color }}" title="{{ 'Endrang / Tipp / Differenz'|t }}">
+              <strong class="escbet-score__rank">{{ row.actual_rank ?: '–' }}</strong>
+              <span class="escbet-score__meta">
+                <span class="escbet-score__tipp">{{ 'Tipp'|t }} {{ row.predicted_rank ?: '–' }}</span>
+                {% if row.diff is not null %}
+                  <span class="escbet-score__diff">Δ {{ row.diff }}</span>
+                {% endif %}
+              </span>
+            </span>
+            {% if row.song.country_code %}
+              <span class="escbet-songlist__flag">{{ flag.render(row.song.country_code, row.song.country, 24, escbet_module_path) }}</span>
+            {% endif %}
+            <span class="escbet-songlist__country">{{ row.song.country }}</span>
+            <span class="escbet-songlist__details">
+              <span class="escbet-songlist__artist">{{ row.song.artist }}</span>
+              <span class="escbet-songlist__sep">–</span>
+              <span class="escbet-songlist__title">{{ row.song.title }}</span>
+            </span>
+            {% if row.note %}
+              <button type="button"
+                      class="escbet-note__toggle escbet-note__toggle--has-note"
+                      data-escbet-note-toggle
+                      aria-expanded="false"
+                      aria-label="{{ 'Notiz anzeigen'|t }}"
+                      title="{{ 'Notiz'|t }}">📝</button>
+            {% else %}
+              <span class="escbet-note__placeholder" aria-hidden="true"></span>
+            {% endif %}
+          </div>
+          {% if row.note %}
+            <div class="escbet-note__editor" hidden>
+              <p class="escbet-note__text">{{ row.note }}</p>
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+</div>

@@ -1,0 +1,19 @@
+services:
+
+  escbet.contest_manager:
+    class: Drupal\escbet\Service\ContestManager
+    arguments:
+      - '@database'
+      - '@config.factory'
+      - '@current_user'
+
+  escbet.tipper_manager:
+    class: Drupal\escbet\Service\TipperManager
+    arguments:
+      - '@database'
+      - '@current_user'
+
+  escbet.scoring:
+    class: Drupal\escbet\Service\ScoringService
+    arguments:
+      - '@database'

@@ -1,0 +1,12 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - escbet
+id: escbet_teilnehmer
+label: 'ESC Teilnehmer'
+weight: 7
+is_admin: null
+permissions:
+  - 'access escbet content'
+  - 'place escbet bets'

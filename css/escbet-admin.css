@@ -1,0 +1,10 @@
+/* ESC-Bet – Admin-Styles */
+
+.region-content > h1 + .button {
+  margin-bottom: 1rem;
+}
+
+#escbet-results-form table input[type="number"] {
+  width: 4rem;
+  text-align: center;
+}

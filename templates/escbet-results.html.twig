@@ -1,0 +1,55 @@
+{#
+/**
+ * @file
+ * Endergebnis eintragen: Drag-and-Drop-Liste der Songs nach actual_rank.
+ *
+ * Variablen:
+ * - form: Drupal-Formular (hidden song_order, contest_id, complete, actions)
+ * - songs: Songs in aktueller Endrang-Reihenfolge (Objekte)
+ * - contest: aktueller Wettbewerb
+ */
+#}
+{% import '@escbet/escbet-flag.html.twig' as flag %}
+<div class="escbet-place-bets escbet-results">
+
+  <h2 class="escbet-place-bets__title">
+    {{ 'Endergebnis: %name'|t({'%name': contest.contest_name}) }}
+  </h2>
+
+  <p class="escbet-place-bets__hint">
+    {{ 'Sortiere die Songs in die Reihenfolge des Endergebnisses. Oben = Sieger. Änderungen sind beliebig oft live während der Show speicherbar.'|t }}
+  </p>
+
+  {{ form.form_build_id }}
+  {{ form.form_token }}
+  {{ form.form_id }}
+  {{ form.song_order }}
+  {{ form.contest_id }}
+
+  <ol class="escbet-songlist" data-escbet-sortable>
+    {% for song in songs %}
+      <li class="escbet-songlist__item" data-song-id="{{ song.song_id }}">
+        <div class="escbet-songlist__row">
+          <span class="escbet-songlist__rank">{{ loop.index }}</span>
+          <span class="escbet-songlist__handle" aria-hidden="true">⋮⋮</span>
+          <span class="escbet-songlist__startnr" title="{{ 'Startnummer'|t }}">#{{ song.running_order }}</span>
+          {% if song.country_code %}
+            <span class="escbet-songlist__flag">{{ flag.render(song.country_code, song.country, 24, escbet_module_path) }}</span>
+          {% endif %}
+          <span class="escbet-songlist__country">{{ song.country }}</span>
+          <span class="escbet-songlist__details">
+            <span class="escbet-songlist__artist">{{ song.artist }}</span>
+            <span class="escbet-songlist__sep">–</span>
+            <span class="escbet-songlist__title">{{ song.title }}</span>
+          </span>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+
+  <div class="escbet-place-bets__actions">
+    {{ form.complete }}
+    {{ form.actions }}
+  </div>
+
+</div>

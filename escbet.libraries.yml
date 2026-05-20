@@ -1,0 +1,51 @@
+global:
+  version: 1.0.0
+  css:
+    theme:
+      css/escbet.css: {}
+  js:
+    js/escbet.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+sortablejs:
+  remote: https://github.com/SortableJS/Sortable
+  version: 1.15.6
+  license:
+    name: MIT
+    url: https://github.com/SortableJS/Sortable/blob/master/LICENSE
+    gpl-compatible: true
+  js:
+    https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js: { type: external, minified: true }
+
+place-bets:
+  version: 1.0.0
+  css:
+    theme:
+      css/escbet-place-bets.css: {}
+  js:
+    js/escbet-place-bets.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/drupalSettings
+    - escbet/sortablejs
+
+admin:
+  version: 1.0.0
+  css:
+    theme:
+      css/escbet-admin.css: {}
+  dependencies:
+    - core/drupal
+
+tipper-detail:
+  version: 1.0.0
+  css:
+    theme:
+      css/escbet-place-bets.css: {}
+      css/escbet-tipper-detail.css: {}
+  dependencies:
+    - core/drupal
+    - core/once

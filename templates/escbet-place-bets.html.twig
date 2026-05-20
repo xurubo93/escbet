@@ -1,0 +1,82 @@
+{#
+/**
+ * @file
+ * Tipp-Abgabe: Drag-and-Drop-Liste der Songs.
+ *
+ * Variablen:
+ * - form: Drupal-Formular (enthält hidden song_order, contest_id, tipper_id, actions)
+ * - songs: Songs in aktueller Tipp-Reihenfolge (Objekte)
+ * - contest: aktiver Wettbewerb
+ * - locked: TRUE wenn Tipp-Abgabe gesperrt
+ * - lock_reason: erklärender Text wenn locked
+ */
+#}
+{% import '@escbet/escbet-flag.html.twig' as flag %}
+<div class="escbet-place-bets">
+
+  <h2 class="escbet-place-bets__title">
+    {{ 'Deine Tipps für %name'|t({'%name': contest.contest_name}) }}
+  </h2>
+
+  {% if locked %}
+    <div class="escbet-place-bets__locked">
+      <strong>🔒 {{ 'Tipp-Abgabe gesperrt'|t }}</strong>
+      <p>{{ lock_reason }}</p>
+    </div>
+  {% else %}
+    <p class="escbet-place-bets__hint">
+      {{ 'Sortiere die Songs in der Reihenfolge, in der du das Endergebnis erwartest. Oben = vorhergesagter Sieger.'|t }}
+    </p>
+  {% endif %}
+
+  {{ form.form_build_id }}
+  {{ form.form_token }}
+  {{ form.form_id }}
+  {{ form.song_order }}
+  {{ form.contest_id }}
+  {{ form.tipper_id }}
+
+  <ol class="escbet-songlist" data-escbet-sortable{% if locked %} data-locked="true"{% endif %}>
+    {% for song in songs %}
+      {% set has_note = notes[song.song_id] is defined and notes[song.song_id]|trim != '' %}
+      <li class="escbet-songlist__item" data-song-id="{{ song.song_id }}">
+        <div class="escbet-songlist__row">
+          <span class="escbet-songlist__rank">{{ loop.index }}</span>
+          <span class="escbet-songlist__handle" aria-hidden="true">⋮⋮</span>
+          {% if song.country_code %}
+            <span class="escbet-songlist__flag">{{ flag.render(song.country_code, song.country, 24, escbet_module_path) }}</span>
+          {% endif %}
+          <span class="escbet-songlist__country">{{ song.country }}</span>
+          <span class="escbet-songlist__details">
+            <span class="escbet-songlist__artist">{{ song.artist }}</span>
+            <span class="escbet-songlist__sep">–</span>
+            <span class="escbet-songlist__title">{{ song.title }}</span>
+          </span>
+          <button type="button"
+                  class="escbet-note__toggle{% if has_note %} escbet-note__toggle--has-note{% endif %}"
+                  data-escbet-note-toggle
+                  aria-expanded="false"
+                  aria-label="{{ 'Notiz bearbeiten'|t }}"
+                  title="{{ 'Notiz'|t }}">📝</button>
+        </div>
+        <div class="escbet-note__editor" hidden>
+          {{ form.notes[song.song_id] }}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+
+  {% if not locked %}
+    <div class="escbet-place-bets__sticky-footer">
+      <div class="escbet-place-bets__unsaved" data-escbet-unsaved hidden role="status" aria-live="polite">
+        ⚠️ {{ 'Du hast ungespeicherte Änderungen. Vergiss nicht, das Formular zu speichern!'|t }}
+      </div>
+      {% if form.actions %}
+        <div class="escbet-place-bets__actions">
+          {{ form.actions }}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>

@@ -1,0 +1,92 @@
+{#
+/**
+ * @file
+ * Rangliste eines ESC-Wettbewerbs.
+ *
+ * Variablen:
+ * - rows: Tipper-Einträge (rank, tipper_name, total, bets_submitted, tipper_has_paid)
+ * - contest: Wettbewerb-Objekt
+ * - is_complete: TRUE wenn Wettbewerb abgeschlossen
+ * - songs: alle Songs des Wettbewerbs (für Endergebnis-Anzeige)
+ */
+#}
+{% import '@escbet/escbet-flag.html.twig' as flag %}
+<div class="escbet-standings">
+
+  <h2 class="escbet-standings__title">
+    {{ 'ESC-Rangliste'|t }} – {{ contest.contest_name }}
+  </h2>
+
+  {% if rows is empty %}
+    <p class="escbet-standings__empty">{{ 'Keine Teilnehmer in diesem Wettbewerb.'|t }}</p>
+  {% else %}
+    <table class="escbet-standings__table">
+      <thead>
+        <tr>
+          <th class="col-rank">{{ 'Rang'|t }}</th>
+          <th>{{ 'Teilnehmer'|t }}</th>
+          <th class="col-total">{{ 'Punkte'|t }}</th>
+          {% if show_payment %}
+            <th class="col-status">{{ 'Status'|t }}</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr class="{% if row.rank == 1 %}escbet-standings__row--first{% endif %}">
+            <td class="col-rank">{{ row.rank > 0 ? row.rank ~ '.' : '–' }}</td>
+            <td>
+              {% if row.rank == 1 %}🏆 {% elseif row.rank == 2 %}🥈 {% elseif row.rank == 3 %}🥉 {% endif %}
+              <a href="{{ path('escbet.tipper_detail', {'contest_id': contest.contest_id, 'tipper_id': row.tipper_id}) }}">{{ row.tipper_name }}</a>
+              {% if not row.bets_submitted %}
+                <span class="escbet-tag escbet-tag--warning">{{ 'Kein Tipp'|t }}</span>
+              {% endif %}
+            </td>
+            <td class="col-total">
+              {% if row.total is not null %}
+                {{ row.total }}
+              {% else %}
+                –
+              {% endif %}
+            </td>
+            {% if show_payment %}
+              <td class="col-status">
+                {% if not row.tipper_has_paid %}
+                  <span class="escbet-tag escbet-tag--unpaid">{{ 'Nicht bezahlt'|t }}</span>
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if is_complete and songs is not empty %}
+    <h3 class="escbet-standings__songs-title">{{ 'Endergebnis – Songs'|t }}</h3>
+    <table class="escbet-songs-table">
+      <thead>
+        <tr>
+          <th>{{ 'Endrang'|t }}</th>
+          <th>{{ 'Land'|t }}</th>
+          <th>{{ 'Künstler:in'|t }}</th>
+          <th>{{ 'Titel'|t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for song in songs|sort((a, b) => (a.actual_rank ?: 999) <=> (b.actual_rank ?: 999)) %}
+          <tr>
+            <td>{{ song.actual_rank ?: '–' }}</td>
+            <td>
+              {% if song.country_code %}{{ flag.render(song.country_code, song.country, 18, escbet_module_path) }}{% endif %}
+              {{ song.country }}
+            </td>
+            <td>{{ song.artist }}</td>
+            <td>{{ song.title }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+</div>

@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - escbet
+id: escbet_admin
+label: 'ESC Admin'
+weight: 6
+is_admin: null
+permissions:
+  - 'administer escbet'
+  - 'edit escbet results'
+  - 'manage escbet payments'

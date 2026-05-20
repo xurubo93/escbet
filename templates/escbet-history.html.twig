@@ -1,0 +1,47 @@
+{#
+/**
+ * @file
+ * Hall of Fame: abgeschlossene ESC-Tippspiele.
+ *
+ * Variablen:
+ * - contests: Liste der abgeschlossenen Wettbewerbe
+ *   (contest_id, contest_year, contest_name, host_city, host_country,
+ *    winner_name, second_name, third_name)
+ */
+#}
+<div class="escbet-history">
+
+  <h2 class="escbet-history__title">{{ 'ESC-Tippspiel – Hall of Fame'|t }}</h2>
+
+  {% if contests is empty %}
+    <p>{{ 'Noch keine abgeschlossenen Wettbewerbe.'|t }}</p>
+  {% else %}
+    <table class="escbet-history__table">
+      <thead>
+        <tr>
+          <th>{{ 'Jahr'|t }}</th>
+          <th>{{ 'Wettbewerb'|t }}</th>
+          <th>{{ 'Austragungsort'|t }}</th>
+          <th>🏆 {{ 'Sieger'|t }}</th>
+          <th>🥈 {{ '2. Platz'|t }}</th>
+          <th>🥉 {{ '3. Platz'|t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in contests %}
+          <tr>
+            <td>{{ c.contest_year }}</td>
+            <td>
+              <a href="{{ path('escbet.standings', {contest_id: c.contest_id}) }}">{{ c.contest_name }}</a>
+            </td>
+            <td>{{ c.host_city ? c.host_city ~ ', ' ~ c.host_country : c.host_country }}</td>
+            <td><strong>{{ c.winner_name ?: '–' }}</strong></td>
+            <td>{{ c.second_name ?: '–' }}</td>
+            <td>{{ c.third_name ?: '–' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+</div>

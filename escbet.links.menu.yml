@@ -1,0 +1,56 @@
+# Public menu
+escbet.standings:
+  title: 'ESC-Rangliste'
+  route_name: escbet.standings
+  menu_name: main
+  weight: 40
+
+escbet.place_bets:
+  title: 'ESC-Tipps'
+  route_name: escbet.place_bets
+  menu_name: main
+  weight: 50
+
+escbet.history:
+  title: 'ESC-Hall of Fame'
+  route_name: escbet.history
+  menu_name: main
+  weight: 60
+
+# Admin menu (under /admin)
+escbet.admin:
+  title: '🎤 ESC-Tippspiel'
+  route_name: escbet.admin
+  parent: system.admin
+  description: 'Wettbewerbe, Songs und Teilnehmer verwalten.'
+  weight: 51
+
+escbet.admin.contest.list:
+  title: 'Wettbewerbe'
+  route_name: escbet.admin.contest.list
+  parent: escbet.admin
+  weight: 10
+
+escbet.admin.songs.list:
+  title: 'Songs'
+  route_name: escbet.admin.songs.list
+  parent: escbet.admin
+  weight: 20
+
+escbet.admin.tippers.list:
+  title: 'Teilnehmer'
+  route_name: escbet.admin.tippers.list
+  parent: escbet.admin
+  weight: 30
+
+escbet.admin.payments:
+  title: 'Zahlungen'
+  route_name: escbet.admin.payments
+  parent: escbet.admin
+  weight: 40
+
+escbet.settings:
+  title: 'Einstellungen'
+  route_name: escbet.settings
+  parent: escbet.admin
+  weight: 100

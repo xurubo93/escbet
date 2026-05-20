@@ -1,0 +1,16 @@
+escbet.settings:
+  type: config_object
+  label: 'ESC-Tippspiel Einstellungen'
+  mapping:
+    default_contest:
+      type: integer
+      label: 'Standard-Wettbewerb ID'
+    betting_closes_minutes_after_start:
+      type: integer
+      label: 'Tipp-Sperre X Minuten nach Showbeginn (Voting-Start)'
+    allow_tipper_self_register:
+      type: boolean
+      label: 'Selbst-Registrierung als Tipper erlauben'
+    show_payment_status_in_standings:
+      type: boolean
+      label: 'Zahlungsstatus in Rangliste anzeigen'

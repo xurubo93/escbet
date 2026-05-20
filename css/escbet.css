@@ -1,0 +1,70 @@
+/* ESC-Bet – globale Styles */
+
+.escbet-standings,
+.escbet-history,
+.escbet-place-bets {
+  max-width: 960px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+.escbet-standings__title,
+.escbet-history__title,
+.escbet-place-bets__title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.escbet-standings__table,
+.escbet-history__table,
+.escbet-songs-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.escbet-standings__table th,
+.escbet-standings__table td,
+.escbet-history__table th,
+.escbet-history__table td,
+.escbet-songs-table th,
+.escbet-songs-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e5e5;
+  text-align: left;
+}
+
+.escbet-standings__table th.col-rank,
+.escbet-standings__table td.col-rank,
+.escbet-standings__table th.col-total,
+.escbet-standings__table td.col-total {
+  text-align: center;
+  width: 4rem;
+}
+
+.escbet-standings__row--first {
+  background: #fff7d6;
+  font-weight: 600;
+}
+
+.escbet-standings__empty {
+  padding: 1rem;
+  background: #f4f4f4;
+  border-radius: 6px;
+}
+
+.escbet-tag {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  margin-right: 0.25rem;
+}
+
+.escbet-tag--warning { background: #fff3cd; color: #856404; }
+.escbet-tag--unpaid  { background: #f8d7da; color: #721c24; }
+
+.escbet-standings__songs-title {
+  margin-top: 2rem;
+  font-size: 1.2rem;
+}

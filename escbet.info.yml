@@ -1,0 +1,6 @@
+name: 'ESC Bet'
+type: module
+description: 'Tippspiel für die Reihenfolge der Wertung beim Eurovision Song Contest.'
+package: 'ESC Bet'
+core_version_requirement: ^10 || ^11
+configure: escbet.admin

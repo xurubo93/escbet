@@ -1,0 +1,235 @@
+# ============================================================
+# Öffentliche Bereiche
+# ============================================================
+
+escbet.standings:
+  path: '/escbet/standings/{contest_id}'
+  defaults:
+    _controller: '\Drupal\escbet\Controller\StandingsController::standings'
+    _title: 'ESC-Rangliste'
+    contest_id: 0
+  requirements:
+    _permission: 'access escbet content'
+    contest_id: '\d*'
+
+escbet.tipper_detail:
+  path: '/escbet/standings/{contest_id}/tipper/{tipper_id}'
+  defaults:
+    _controller: '\Drupal\escbet\Controller\TipperDetailController::detail'
+    _title: 'Tipps des Teilnehmers'
+  requirements:
+    _permission: 'access escbet content'
+    contest_id: '\d+'
+    tipper_id: '\d+'
+
+escbet.place_bets:
+  path: '/escbet/tipps'
+  defaults:
+    _form: '\Drupal\escbet\Form\PlaceBetsForm'
+    _title: 'ESC-Tipps abgeben'
+  requirements:
+    _permission: 'place escbet bets'
+
+escbet.history:
+  path: '/escbet/history'
+  defaults:
+    _controller: '\Drupal\escbet\Controller\HistoryController::history'
+    _title: 'ESC-Hall of Fame'
+  requirements:
+    _permission: 'access escbet content'
+
+# ============================================================
+# Admin: Übersicht
+# ============================================================
+
+escbet.admin:
+  path: '/escbet/admin'
+  defaults:
+    _controller: '\Drupal\escbet\Controller\AdminController::overview'
+    _title: 'ESC-Tippspiel Verwaltung'
+  requirements:
+    _permission: 'administer escbet'
+
+# ============================================================
+# Admin: Wettbewerbe (Contests)
+# ============================================================
+
+escbet.admin.contest.list:
+  path: '/escbet/admin/contest'
+  defaults:
+    _controller: '\Drupal\escbet\Controller\ContestController::list'
+    _title: 'Wettbewerbe'
+  requirements:
+    _permission: 'administer escbet'
+
+escbet.admin.contest.create:
+  path: '/escbet/admin/contest/create'
+  defaults:
+    _form: '\Drupal\escbet\Form\ContestForm'
+    _title: 'Wettbewerb anlegen'
+  requirements:
+    _permission: 'administer escbet'
+
+escbet.admin.contest.edit:
+  path: '/escbet/admin/contest/{contest_id}/edit'
+  defaults:
+    _form: '\Drupal\escbet\Form\ContestForm'
+    _title: 'Wettbewerb bearbeiten'
+  requirements:
+    _permission: 'administer escbet'
+    contest_id: '\d+'
+
+escbet.admin.contest.delete:
+  path: '/escbet/admin/contest/{contest_id}/delete'
+  defaults:
+    _form: '\Drupal\escbet\Form\ContestDeleteForm'
+    _title: 'Wettbewerb löschen'
+  requirements:
+    _permission: 'administer escbet'
+    contest_id: '\d+'
+
+escbet.admin.contest.members:
+  path: '/escbet/admin/contest/{contest_id}/members'
+  defaults:
+    _form: '\Drupal\escbet\Form\ContestMembersForm'
+    _title: 'Teilnehmer verwalten'
+  requirements:
+    _permission: 'administer escbet'
+    contest_id: '\d+'
+
+escbet.admin.contest.results:
+  path: '/escbet/admin/contest/{contest_id}/results'
+  defaults:
+    _form: '\Drupal\escbet\Form\ResultsForm'
+    _title: 'Endergebnis eintragen'
+  requirements:
+    _permission: 'edit escbet results'
+    contest_id: '\d+'
+
+# ============================================================
+# Admin: Songs
+# ============================================================
+
+escbet.admin.songs.list:
+  path: '/escbet/admin/songs/{contest_id}'
+  defaults:
+    _controller: '\Drupal\escbet\Controller\SongController::list'
+    _title: 'Songs'
+    contest_id: 0
+  requirements:
+    _permission: 'administer escbet'
+    contest_id: '\d*'
+
+escbet.admin.songs.create:
+  path: '/escbet/admin/songs/{contest_id}/create'
+  defaults:
+    _form: '\Drupal\escbet\Form\SongForm'
+    _title: 'Song anlegen'
+  requirements:
+    _permission: 'administer escbet'
+    contest_id: '\d+'
+
+escbet.admin.songs.import:
+  path: '/escbet/admin/songs/{contest_id}/import'
+  defaults:
+    _form: '\Drupal\escbet\Form\SongImportForm'
+    _title: 'Songs importieren'
+  requirements:
+    _permission: 'administer escbet'
+    contest_id: '\d+'
+
+escbet.admin.songs.edit:
+  path: '/escbet/admin/songs/{song_id}/edit'
+  defaults:
+    _form: '\Drupal\escbet\Form\SongForm'
+    _title: 'Song bearbeiten'
+  requirements:
+    _permission: 'administer escbet'
+    song_id: '\d+'
+
+escbet.admin.songs.delete:
+  path: '/escbet/admin/songs/{song_id}/delete'
+  defaults:
+    _form: '\Drupal\escbet\Form\SongDeleteForm'
+    _title: 'Song löschen'
+  requirements:
+    _permission: 'administer escbet'
+    song_id: '\d+'
+
+# ============================================================
+# Admin: Tipper
+# ============================================================
+
+escbet.admin.tippers.list:
+  path: '/escbet/admin/tippers'
+  defaults:
+    _controller: '\Drupal\escbet\Controller\TipperController::list'
+    _title: 'Teilnehmer'
+  requirements:
+    _permission: 'administer escbet'
+
+escbet.admin.tippers.create:
+  path: '/escbet/admin/tippers/create'
+  defaults:
+    _form: '\Drupal\escbet\Form\TipperForm'
+    _title: 'Teilnehmer anlegen'
+  requirements:
+    _permission: 'administer escbet'
+
+escbet.admin.tippers.edit:
+  path: '/escbet/admin/tippers/{tipper_id}/edit'
+  defaults:
+    _form: '\Drupal\escbet\Form\TipperForm'
+    _title: 'Teilnehmer bearbeiten'
+  requirements:
+    _permission: 'administer escbet'
+    tipper_id: '\d+'
+
+escbet.admin.tippers.delete:
+  path: '/escbet/admin/tippers/{tipper_id}/delete'
+  defaults:
+    _form: '\Drupal\escbet\Form\TipperDeleteForm'
+    _title: 'Teilnehmer löschen'
+  requirements:
+    _permission: 'administer escbet'
+    tipper_id: '\d+'
+
+# ============================================================
+# Admin: Zahlungen
+# ============================================================
+
+escbet.admin.payments:
+  path: '/escbet/admin/payments/{contest_id}'
+  defaults:
+    _form: '\Drupal\escbet\Form\PaymentForm'
+    _title: 'Zahlungen verwalten'
+    contest_id: 0
+  requirements:
+    _permission: 'manage escbet payments'
+    contest_id: '\d*'
+
+# ============================================================
+# Admin: Tipps eines Tippers bearbeiten
+# ============================================================
+
+escbet.admin.tipps.edit:
+  path: '/escbet/admin/contest/{contest_id}/tipper/{tipper_id}/tipps'
+  defaults:
+    _form: '\Drupal\escbet\Form\PlaceBetsForm'
+    _title: 'Tipps bearbeiten'
+  requirements:
+    _permission: 'administer escbet'
+    contest_id: '\d+'
+    tipper_id: '\d+'
+
+# ============================================================
+# Einstellungen
+# ============================================================
+
+escbet.settings:
+  path: '/admin/config/escbet'
+  defaults:
+    _form: '\Drupal\escbet\Form\SettingsForm'
+    _title: 'ESC-Tippspiel Einstellungen'
+  requirements:
+    _permission: 'administer escbet'

@@ -1,0 +1,339 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the ESC Bet module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function escbet_schema(): array {
+  $schema = [];
+
+  // -----------------------------------------------------------------------
+  // Wettbewerbe (ein Eintrag pro Jahr / ESC-Edition)
+  // -----------------------------------------------------------------------
+  $schema['escbet_contest'] = [
+    'description' => 'Eurovision Song Contest Editionen (ein Eintrag pro Jahr).',
+    'fields' => [
+      'contest_id' => [
+        'type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE,
+        'description' => 'Primärschlüssel.',
+      ],
+      'contest_year' => [
+        'type' => 'int', 'size' => 'small', 'unsigned' => TRUE, 'not null' => TRUE,
+        'description' => 'Jahr der ESC-Edition, z.B. 2026.',
+      ],
+      'contest_name' => [
+        'type' => 'varchar', 'length' => 128, 'not null' => TRUE, 'default' => '',
+        'description' => 'Anzeigename, z.B. "Eurovision Song Contest 2026".',
+      ],
+      'host_country' => [
+        'type' => 'varchar', 'length' => 64, 'not null' => FALSE,
+      ],
+      'host_city' => [
+        'type' => 'varchar', 'length' => 64, 'not null' => FALSE,
+      ],
+      'contest_date' => [
+        'type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'default' => '',
+        'description' => 'Startzeit der Finalshow (ISO 8601 mit Zeitzone).',
+      ],
+      'is_active' => [
+        'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE,
+        'not null' => TRUE, 'default' => 0,
+        'description' => '1 = aktuell aktiver Wettbewerb (höchstens einer).',
+      ],
+      'is_completed' => [
+        'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE,
+        'not null' => TRUE, 'default' => 0,
+        'description' => '1 = Endergebnis eingetragen, Wettbewerb abgeschlossen.',
+      ],
+      'winner_tipper_id' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE,
+        'description' => 'Tipper-ID des Siegers (1. Platz).',
+      ],
+      'second_tipper_id' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE,
+      ],
+      'third_tipper_id' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE,
+      ],
+      'uid' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+      'created' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+      'changed' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+    ],
+    'primary key' => ['contest_id'],
+    'unique keys' => [
+      'contest_year' => ['contest_year'],
+    ],
+    'indexes' => [
+      'is_active' => ['is_active'],
+    ],
+  ];
+
+  // -----------------------------------------------------------------------
+  // Songs eines Wettbewerbs
+  // -----------------------------------------------------------------------
+  $schema['escbet_songs'] = [
+    'description' => 'Songs eines ESC-Wettbewerbs (typischerweise ~26 im Finale).',
+    'fields' => [
+      'song_id' => [
+        'type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE,
+      ],
+      'contest_id' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE,
+      ],
+      'running_order' => [
+        'type' => 'int', 'size' => 'small', 'unsigned' => TRUE,
+        'not null' => TRUE, 'default' => 0,
+        'description' => 'Startnummer im Finale.',
+      ],
+      'country' => [
+        'type' => 'varchar', 'length' => 64, 'not null' => TRUE, 'default' => '',
+      ],
+      'country_code' => [
+        'type' => 'varchar', 'length' => 10, 'not null' => FALSE,
+        'description' => 'ISO-Ländercode für Flagge.',
+      ],
+      'artist' => [
+        'type' => 'varchar', 'length' => 128, 'not null' => TRUE, 'default' => '',
+      ],
+      'title' => [
+        'type' => 'varchar', 'length' => 128, 'not null' => TRUE, 'default' => '',
+      ],
+      'actual_rank' => [
+        'type' => 'int', 'size' => 'small', 'unsigned' => TRUE, 'not null' => FALSE,
+        'description' => 'Tatsächlicher Endrang (NULL = Show noch nicht gelaufen).',
+      ],
+      'created' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+      'changed' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+    ],
+    'primary key' => ['song_id'],
+    'indexes' => [
+      'contest_order' => ['contest_id', 'running_order'],
+    ],
+  ];
+
+  // -----------------------------------------------------------------------
+  // Tipper (Teilnehmer)
+  // -----------------------------------------------------------------------
+  $schema['escbet_tippers'] = [
+    'description' => 'Teilnehmer am ESC-Tippspiel.',
+    'fields' => [
+      'tipper_id' => [
+        'type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE,
+      ],
+      'uid' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+        'description' => 'Drupal User ID (0 = kein Drupal-Account).',
+      ],
+      'tipper_name' => [
+        'type' => 'varchar', 'length' => 64, 'not null' => TRUE, 'default' => '',
+        'description' => 'Anzeigename im Tippspiel.',
+      ],
+      'created' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+      'changed' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+    ],
+    'primary key' => ['tipper_id'],
+    'indexes' => [
+      'uid' => ['uid'],
+    ],
+  ];
+
+  // -----------------------------------------------------------------------
+  // Wettbewerbs-Teilnehmer (N:M Tipper ↔ Contest + Zahlungsstatus)
+  // -----------------------------------------------------------------------
+  $schema['escbet_contest_tippers'] = [
+    'description' => 'Teilnahme an einem Wettbewerb inkl. Zahlungsstatus.',
+    'fields' => [
+      'contest_id' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE,
+      ],
+      'tipper_id' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE,
+      ],
+      'tipper_has_paid' => [
+        'type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE,
+        'not null' => TRUE, 'default' => 0,
+      ],
+      'payment_note' => [
+        'type' => 'varchar', 'length' => 255, 'not null' => FALSE,
+      ],
+      'confirmed_by_uid' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE,
+      ],
+      'confirmed_date' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE,
+      ],
+      'created' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+    ],
+    'primary key' => ['contest_id', 'tipper_id'],
+    'indexes' => [
+      'tipper_id' => ['tipper_id'],
+      'paid'      => ['contest_id', 'tipper_has_paid'],
+    ],
+  ];
+
+  // -----------------------------------------------------------------------
+  // Tipps (pro Tipper + Song ein vorhergesagter Rang)
+  // -----------------------------------------------------------------------
+  $schema['escbet_tipps'] = [
+    'description' => 'Vorhergesagter Rang pro Tipper und Song.',
+    'fields' => [
+      'tipp_id' => [
+        'type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE,
+      ],
+      'tipper_id' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE,
+      ],
+      'song_id' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE,
+      ],
+      'predicted_rank' => [
+        'type' => 'int', 'size' => 'small', 'unsigned' => TRUE, 'not null' => TRUE,
+        'description' => '1 = vorhergesagter Sieger.',
+      ],
+      'note' => [
+        'type' => 'varchar', 'length' => 500, 'not null' => TRUE, 'default' => '',
+        'description' => 'Persönliche Notiz des Tippers zu diesem Song.',
+      ],
+      'created' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+      'changed' => [
+        'type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0,
+      ],
+    ],
+    'primary key' => ['tipp_id'],
+    'unique keys' => [
+      'tipper_song' => ['tipper_id', 'song_id'],
+    ],
+    'indexes' => [
+      'song_id' => ['song_id'],
+    ],
+  ];
+
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ */
+function escbet_install(): void {
+  \Drupal::configFactory()
+    ->getEditable('escbet.settings')
+    ->set('default_contest', 0)
+    ->set('betting_closes_minutes_after_start', 180)
+    ->set('allow_tipper_self_register', FALSE)
+    ->save();
+}
+
+/**
+ * Renames betting_closes_minutes_before to betting_closes_minutes_after_start
+ * and migrates the lock semantics from "X minutes before show start" to
+ * "X minutes after show start" (voting begins ~3h into the show).
+ */
+function escbet_update_10001(): string {
+  $config = \Drupal::configFactory()->getEditable('escbet.settings');
+  $old = $config->get('betting_closes_minutes_before');
+  // Standard: 180 (= 3h nach Showbeginn = Voting-Start).
+  $config->set('betting_closes_minutes_after_start', 180);
+  $config->clear('betting_closes_minutes_before');
+  $config->save();
+  return "Setting auf betting_closes_minutes_after_start=180 migriert (alt: $old).";
+}
+
+/**
+ * Adds a 'note' column to escbet_tipps for personal per-song notes.
+ */
+function escbet_update_10002(): string {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('escbet_tipps', 'note')) {
+    $schema->addField('escbet_tipps', 'note', [
+      'type' => 'varchar',
+      'length' => 500,
+      'not null' => TRUE,
+      'default' => '',
+      'description' => 'Persönliche Notiz des Tippers zu diesem Song.',
+    ]);
+    return "Spalte 'note' zu escbet_tipps hinzugefügt.";
+  }
+  return "Spalte 'note' existiert bereits.";
+}
+
+/**
+ * Adds the 'escbet_admin' and 'escbet_teilnehmer' roles.
+ *
+ * - escbet_admin: administer escbet, edit escbet results, manage escbet payments
+ * - escbet_teilnehmer: access escbet content, place escbet bets
+ */
+function escbet_update_10003(): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('user_role');
+  $specs = [
+    'escbet_admin' => [
+      'label'  => 'ESC Admin',
+      'weight' => 6,
+      'permissions' => [
+        'administer escbet',
+        'edit escbet results',
+        'manage escbet payments',
+      ],
+    ],
+    'escbet_teilnehmer' => [
+      'label'  => 'ESC Teilnehmer',
+      'weight' => 7,
+      'permissions' => [
+        'access escbet content',
+        'place escbet bets',
+      ],
+    ],
+  ];
+
+  $msgs = [];
+  foreach ($specs as $rid => $spec) {
+    /** @var \Drupal\user\RoleInterface|null $role */
+    $role = $storage->load($rid);
+    if (!$role) {
+      $role = $storage->create([
+        'id'     => $rid,
+        'label'  => $spec['label'],
+        'weight' => $spec['weight'],
+      ]);
+      $msgs[] = "Rolle '$rid' angelegt.";
+    }
+    else {
+      $msgs[] = "Rolle '$rid' bereits vorhanden, Rechte werden ergänzt.";
+    }
+    foreach ($spec['permissions'] as $perm) {
+      $role->grantPermission($perm);
+    }
+    $role->save();
+  }
+  return implode(' ', $msgs);
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function escbet_uninstall(): void {
+  \Drupal::configFactory()->getEditable('escbet.settings')->delete();
+}

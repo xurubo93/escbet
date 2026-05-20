@@ -1,0 +1,42 @@
+{#
+/**
+ * @file
+ * Flaggen-Macro für das escbet-Modul.
+ *
+ * Akzeptiert ISO-3166-1 Alpha-2 (z.B. "BG") oder Alpha-3 (z.B. "BGR").
+ * Die SVG-Files in images/flags/svg/ liegen unter Alpha-3-Namen,
+ * deshalb wird Alpha-2 intern auf Alpha-3 gemappt.
+ *
+ * Verwendung:
+ *   {% import '@escbet/escbet-flag.html.twig' as flag %}
+ *   {{ flag.render(song.country_code, song.country, 24, escbet_module_path) }}
+ */
+#}
+
+{% macro render(code, alt, size, module_path) %}
+  {% if code %}
+    {% set map = {
+      'AD': 'AND', 'AL': 'ALB', 'AM': 'ARM', 'AT': 'AUT', 'AU': 'AUS',
+      'AZ': 'AZE', 'BA': 'BIH', 'BE': 'BEL', 'BG': 'BGR', 'BY': 'BLR',
+      'CH': 'CHE', 'CY': 'CYP', 'CZ': 'CZE', 'DE': 'DEU', 'DK': 'DNK',
+      'EE': 'EST', 'ES': 'ESP', 'FI': 'FIN', 'FR': 'FRA', 'GB': 'GBR',
+      'GE': 'GEO', 'GR': 'GRC', 'HR': 'HRV', 'HU': 'HUN', 'IE': 'IRL',
+      'IL': 'ISR', 'IS': 'ISL', 'IT': 'ITA', 'LT': 'LTU', 'LU': 'LUX',
+      'LV': 'LVA', 'MC': 'MCO', 'MD': 'MDA', 'ME': 'MNE', 'MK': 'MKD',
+      'MT': 'MLT', 'NL': 'NLD', 'NO': 'NOR', 'PL': 'POL', 'PT': 'PRT',
+      'RO': 'ROU', 'RS': 'SRB', 'RU': 'RUS', 'SE': 'SWE', 'SI': 'SVN',
+      'SK': 'SVK', 'SM': 'SMR', 'TR': 'TUR', 'UA': 'UKR', 'VA': 'VAT'
+    } %}
+    {% set upper = code|upper %}
+    {% set iso3 = upper|length == 2 ? (map[upper] ?? upper) : upper %}
+    {% set w = size|default(24) %}
+    <img
+      src="/{{ module_path }}/images/flags/svg/{{ iso3 }}.svg"
+      alt="{{ alt|default(code)|escape }}"
+      width="{{ w }}"
+      height="{{ w }}"
+      class="escbet-flag"
+      loading="lazy"
+    >
+  {% endif %}
+{% endmacro %}

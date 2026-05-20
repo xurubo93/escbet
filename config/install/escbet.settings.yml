@@ -1,0 +1,4 @@
+default_contest: 0
+betting_closes_minutes_after_start: 180
+allow_tipper_self_register: false
+show_payment_status_in_standings: true
