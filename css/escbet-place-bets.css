@@ -233,6 +233,11 @@
 
 /* Mobile */
 @media (max-width: 640px) {
+  /* Freiraum unter der Liste, damit beim Drag-Scroll die untere Autoscroll-Zone
+     nicht vom Sticky-Footer verdeckt wird und das letzte Item erreichbar bleibt. */
+  .escbet-songlist {
+    padding-bottom: 7rem;
+  }
   .escbet-songlist__row {
     flex-wrap: wrap;
     padding: 0.6rem 0.75rem;

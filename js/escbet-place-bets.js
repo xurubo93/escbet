@@ -36,7 +36,17 @@
         delay: 100,
         delayOnTouchOnly: true,
         touchStartThreshold: 5,
-        forceFallback: false,
+        // forceFallback erzwingt das Touch-/Maus-Fallback überall (statt nativem HTML5-Drag).
+        // Damit feuert der Autoscroll auf Mobile zuverlässig.
+        forceFallback: true,
+        scroll: true,
+        scrollSensitivity: 80,
+        scrollSpeed: 20,
+        bubbleScroll: true,
+        // Live während des Drags: Rang-Nummern sofort neu vergeben.
+        onChange() {
+          updateOrder(list, orderField);
+        },
         onEnd() {
           updateOrder(list, orderField);
           checkDirty();
@@ -144,13 +154,18 @@
   }
 
   function updateOrder(list, field) {
-    const ids = Array.from(list.querySelectorAll('[data-song-id]'))
-      .map((el) => el.getAttribute('data-song-id'));
+    // Den Drag-Clone (SortableJS-Klasse "sortable-drag") rausfiltern, sonst
+    // wird er bei forceFallback mitgezählt und das gezogene Item bekommt Rang N+1.
+    const items = Array.from(list.querySelectorAll('[data-song-id]'))
+      .filter((el) => !el.classList.contains('sortable-drag'));
     if (field) {
-      field.value = ids.join(',');
+      field.value = items.map((el) => el.getAttribute('data-song-id')).join(',');
     }
-    list.querySelectorAll('.escbet-songlist__rank').forEach((rankEl, idx) => {
-      rankEl.textContent = String(idx + 1);
+    items.forEach((item, idx) => {
+      const rankEl = item.querySelector('.escbet-songlist__rank');
+      if (rankEl) {
+        rankEl.textContent = String(idx + 1);
+      }
     });
   }
 
